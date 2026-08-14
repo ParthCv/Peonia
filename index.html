@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Peonia - Generative Flower Maker</title>
+  <meta name="description" content="Configure and share procedural 3D flowers. Control color, shape, render modes and write custom petal code.">
+  <link rel="stylesheet" href="./assets/css/style.css">
+</head>
+<body>
+
+  <!-- Canvas and decoration -->
+  <div id="canvas-container"></div>
+  <div id="canvas-decoration"></div>
+
+  <!-- Top bar -->
+  <div id="top-bar" aria-hidden="true">
+    <span class="logo">Peonia</span>
+    <span class="tagline">generative flower maker</span>
+  </div>
+
+  <button id="panel-toggle" aria-label="Open controls panel" aria-expanded="false">
+    <svg viewBox="0 0 14 14" fill="none" stroke-width="1.5" stroke-linecap="round">
+      <rect x="1" y="1" width="12" height="12" rx="2"/>
+      <line x1="9" y1="1" x2="9" y2="13"/>
+    </svg>
+    Controls
+  </button>
+
+  <button id="reset-btn">Reset flower</button>
+
+  <aside id="panel" role="complementary" aria-label="Flower controls">
+
+    <div id="panel-header">
+      <div class="panel-title">Peonia</div>
+    </div>
+
+    <!-- Tabs -->
+    <nav id="panel-tabs" role="tablist">
+      <button class="tab-btn active" data-tab="flower" role="tab" aria-selected="true">Flower</button>
+      <button class="tab-btn" data-tab="color"  role="tab" aria-selected="false">Color</button>
+      <button class="tab-btn" data-tab="render" role="tab" aria-selected="false">Render</button>
+      <button class="tab-btn" data-tab="code"   role="tab" aria-selected="false">Code</button>
+      <button class="tab-btn" data-tab="share"  role="tab" aria-selected="false">Share</button>
+    </nav>
+
+    <div class="tab-content active" data-tab-content="flower" role="tabpanel">
+
+      <div class="ctrl-section">Preset</div>
+      <div id="preset-grid">
+        <button class="preset-btn active" data-preset="peony">
+          <div class="preset-swatch" style="background:linear-gradient(135deg,#9682ff,#c8beff)"></div>
+          <span class="preset-name">Peony</span>
+        </button>
+        <button class="preset-btn" data-preset="lotus">
+          <div class="preset-swatch" style="background:linear-gradient(135deg,#5064dc,#b4c8ff)"></div>
+          <span class="preset-name">Lotus</span>
+        </button>
+        <button class="preset-btn" data-preset="rose">
+          <div class="preset-swatch" style="background:linear-gradient(135deg,#b41428,#dc3c50)"></div>
+          <span class="preset-name">Rose</span>
+        </button>
+        <button class="preset-btn" data-preset="gerbera">
+          <div class="preset-swatch" style="background:linear-gradient(135deg,#ff6414,#ff8c28)"></div>
+          <span class="preset-name">Gerbera</span>
+        </button>
+        <button class="preset-btn" data-preset="marigold">
+          <div class="preset-swatch" style="background:linear-gradient(135deg,#dc500a,#ffc828)"></div>
+          <span class="preset-name">Marigold</span>
+        </button>
+        <button class="preset-btn" data-preset="sunflower">
+          <div class="preset-swatch" style="background:linear-gradient(135deg,#c87800,#ffdc28)"></div>
+          <span class="preset-name">Sunflower</span>
+        </button>
+        <button class="preset-btn" data-preset="calibrachoa">
+          <div class="preset-swatch" style="background:linear-gradient(135deg,#dc1e78,#ff50a0)"></div>
+          <span class="preset-name">Calibrachoa</span>
+        </button>
+        <button class="preset-btn" data-preset="pericallis">
+          <div class="preset-swatch" style="background:linear-gradient(135deg,#6428c8,#dcdcff)"></div>
+          <span class="preset-name">Pericallis</span>
+        </button>
+        <button class="preset-btn" data-preset="hibiscus">
+          <div class="preset-swatch" style="background:linear-gradient(135deg,#b40a28,#f03c50)"></div>
+          <span class="preset-name">Hibiscus</span>
+        </button>
+        <button class="preset-btn" data-preset="lily">
+          <div class="preset-swatch" style="background:linear-gradient(135deg,#d2460a,#ff781e)"></div>
+          <span class="preset-name">Lily</span>
+        </button>
+      </div>
+
+      <div class="ctrl-section">Shape</div>
+
+      <div class="ctrl-row">
+        <span class="ctrl-label">Layers</span>
+        <input type="range" class="ctrl-slider" id="s-layers" min="1" max="22" step="1" value="14">
+        <span class="ctrl-val" id="v-layers">14</span>
+      </div>
+      <div class="ctrl-row">
+        <span class="ctrl-label">Petals min</span>
+        <input type="range" class="ctrl-slider" id="s-pet-min" min="2" max="20" step="1" value="6">
+        <span class="ctrl-val" id="v-pet-min">6</span>
+      </div>
+      <div class="ctrl-row">
+        <span class="ctrl-label">Petals max</span>
+        <input type="range" class="ctrl-slider" id="s-pet-max" min="2" max="30" step="1" value="12">
+        <span class="ctrl-val" id="v-pet-max">12</span>
+      </div>
+      <div class="ctrl-row">
+        <span class="ctrl-label">Tilt inner</span>
+        <input type="range" class="ctrl-slider" id="s-tilt-in" min="0" max="2" step="0.05" value="1.3">
+        <span class="ctrl-val" id="v-tilt-in">1.30</span>
+      </div>
+      <div class="ctrl-row">
+        <span class="ctrl-label">Tilt outer</span>
+        <input type="range" class="ctrl-slider" id="s-tilt-out" min="0" max="1.5" step="0.05" value="0.1">
+        <span class="ctrl-val" id="v-tilt-out">0.10</span>
+      </div>
+      <div class="ctrl-row">
+        <span class="ctrl-label">Ruffle</span>
+        <input type="range" class="ctrl-slider" id="s-ruffle" min="0" max="30" step="0.5" value="8">
+        <span class="ctrl-val" id="v-ruffle">8.0</span>
+      </div>
+      <div class="ctrl-row">
+        <span class="ctrl-label">Stagger</span>
+        <input type="range" class="ctrl-slider" id="s-stagger" min="0" max="2" step="0.05" value="0.4">
+        <span class="ctrl-val" id="v-stagger">0.40</span>
+      </div>
+
+      <div class="ctrl-section">Petal Size</div>
+
+      <div class="ctrl-row">
+        <span class="ctrl-label">Length min</span>
+        <input type="range" class="ctrl-slider" id="s-len-min" min="10" max="200" step="5" value="60">
+        <span class="ctrl-val" id="v-len-min">60</span>
+      </div>
+      <div class="ctrl-row">
+        <span class="ctrl-label">Length max</span>
+        <input type="range" class="ctrl-slider" id="s-len-max" min="40" max="350" step="5" value="200">
+        <span class="ctrl-val" id="v-len-max">200</span>
+      </div>
+      <div class="ctrl-row">
+        <span class="ctrl-label">Width min</span>
+        <input type="range" class="ctrl-slider" id="s-wid-min" min="5" max="100" step="2" value="20">
+        <span class="ctrl-val" id="v-wid-min">20</span>
+      </div>
+      <div class="ctrl-row">
+        <span class="ctrl-label">Width max</span>
+        <input type="range" class="ctrl-slider" id="s-wid-max" min="10" max="150" step="2" value="65">
+        <span class="ctrl-val" id="v-wid-max">65</span>
+      </div>
+
+      <div class="ctrl-section">Bloom</div>
+
+      <div class="ctrl-row">
+        <span class="ctrl-label">Speed</span>
+        <input type="range" class="ctrl-slider" id="s-bloom-speed" min="0.0005" max="0.01" step="0.0005" value="0.0025">
+        <span class="ctrl-val" id="v-bloom-speed">0.0025</span>
+      </div>
+      <div class="ctrl-row">
+        <span class="ctrl-label">Layer delay</span>
+        <input type="range" class="ctrl-slider" id="s-bloom-delay" min="0" max="0.8" step="0.05" value="0.3">
+        <span class="ctrl-val" id="v-bloom-delay">0.30</span>
+      </div>
+    </div>
+
+    <div class="tab-content" data-tab-content="color" role="tabpanel">
+
+      <div class="ctrl-section">Petals</div>
+      <div class="color-row">
+        <span class="color-label">Inner</span>
+        <div class="color-pick-wrap">
+          <span class="color-hex" id="hex-petal-inner">#9682ff</span>
+          <input type="color" id="c-petal-inner" value="#9682ff" aria-label="Inner petal color">
+        </div>
+      </div>
+      <div class="color-row">
+        <span class="color-label">Outer</span>
+        <div class="color-pick-wrap">
+          <span class="color-hex" id="hex-petal-outer">#c8beff</span>
+          <input type="color" id="c-petal-outer" value="#c8beff" aria-label="Outer petal color">
+        </div>
+      </div>
+
+      <div class="ctrl-section">Center</div>
+      <div class="color-row">
+        <span class="color-label">Inner</span>
+        <div class="color-pick-wrap">
+          <span class="color-hex" id="hex-center-inner">#7850c8</span>
+          <input type="color" id="c-center-inner" value="#7850c8" aria-label="Inner center color">
+        </div>
+      </div>
+      <div class="color-row">
+        <span class="color-label">Outer</span>
+        <div class="color-pick-wrap">
+          <span class="color-hex" id="hex-center-outer">#9670f0</span>
+          <input type="color" id="c-center-outer" value="#9670f0" aria-label="Outer center color">
+        </div>
+      </div>
+      <div class="color-row">
+        <span class="color-label">Dot</span>
+        <div class="color-pick-wrap">
+          <span class="color-hex" id="hex-center-dot">#6443b4</span>
+          <input type="color" id="c-center-dot" value="#6443b4" aria-label="Center dot color">
+        </div>
+      </div>
+
+      <div class="ctrl-section">Stem</div>
+      <div class="color-row">
+        <span class="color-label">Stem color</span>
+        <div class="color-pick-wrap">
+          <span class="color-hex" id="hex-stem">#375a28</span>
+          <input type="color" id="c-stem" value="#375a28" aria-label="Stem color">
+        </div>
+      </div>
+
+      <div class="ctrl-section">Background</div>
+      <p style="font-size:11px;color:var(--muted);line-height:1.6;margin-bottom:14px;">
+        Changing the background recalculates the entire UI color theme automatically.
+      </p>
+      <div class="color-row">
+        <span class="color-label">Background</span>
+        <div class="color-pick-wrap">
+          <span class="color-hex" id="hex-bg">#04050f</span>
+          <input type="color" id="c-bg" value="#04050f" aria-label="Background color">
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-content" data-tab-content="render" role="tabpanel">
+
+      <div class="ctrl-section">Render Mode</div>
+      <div id="render-mode-grid">
+        <button class="render-btn active" data-mode="0">Default</button>
+        <button class="render-btn" data-mode="1">ASCII</button>
+        <button class="render-btn" data-mode="2">Dots</button>
+        <button class="render-btn" data-mode="3">Squares</button>
+        <button class="render-btn" data-mode="4">Crosses</button>
+        <button class="render-btn" data-mode="5">Rings</button>
+        <button class="render-btn" data-mode="6">Triangles</button>
+        <button class="render-btn" data-mode="7">Hatching</button>
+        <button class="render-btn" data-mode="8">Wireframe</button>
+      </div>
+
+      <div class="ctrl-section">Motion</div>
+
+      <div class="ctrl-row">
+        <span class="ctrl-label">Grid size</span>
+        <input type="range" class="ctrl-slider" id="s-grid" min="4" max="24" step="1" value="12">
+        <span class="ctrl-val" id="v-grid">12</span>
+      </div>
+      <div class="ctrl-row">
+        <span class="ctrl-label">Rotation</span>
+        <input type="range" class="ctrl-slider" id="s-rot" min="0.001" max="0.03" step="0.001" value="0.008">
+        <span class="ctrl-val" id="v-rot">0.008</span>
+      </div>
+
+      <div class="ctrl-section">Post Effects</div>
+
+      <div class="fx-row">
+        <div class="fx-header">
+          <label class="toggle" aria-label="Toggle scanlines">
+            <input type="checkbox" id="fx-scanlines">
+            <div class="toggle-track"></div>
+            <div class="toggle-thumb"></div>
+          </label>
+          <span class="fx-label">Scanlines</span>
+        </div>
+        <div class="fx-sub">
+          <div class="ctrl-row">
+            <span class="ctrl-label">Alpha</span>
+            <input type="range" class="ctrl-slider" id="s-sl-alpha" min="5" max="120" step="5" value="40">
+            <span class="ctrl-val" id="v-sl-alpha">40</span>
+          </div>
+          <div class="ctrl-row">
+            <span class="ctrl-label">Spacing</span>
+            <input type="range" class="ctrl-slider" id="s-sl-spacing" min="2" max="16" step="1" value="4">
+            <span class="ctrl-val" id="v-sl-spacing">4</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="fx-row">
+        <div class="fx-header">
+          <label class="toggle" aria-label="Toggle chromatic aberration">
+            <input type="checkbox" id="fx-aberration">
+            <div class="toggle-track"></div>
+            <div class="toggle-thumb"></div>
+          </label>
+          <span class="fx-label">Aberration</span>
+        </div>
+        <div class="fx-sub">
+          <div class="ctrl-row">
+            <span class="ctrl-label">Offset</span>
+            <input type="range" class="ctrl-slider" id="s-ab-offset" min="1" max="20" step="1" value="6">
+            <span class="ctrl-val" id="v-ab-offset">6</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="fx-row">
+        <div class="fx-header">
+          <label class="toggle" aria-label="Toggle glitch">
+            <input type="checkbox" id="fx-glitch">
+            <div class="toggle-track"></div>
+            <div class="toggle-thumb"></div>
+          </label>
+          <span class="fx-label">Glitch</span>
+        </div>
+      </div>
+
+      <div class="fx-row">
+        <div class="fx-header">
+          <label class="toggle" aria-label="Toggle grain">
+            <input type="checkbox" id="fx-grain">
+            <div class="toggle-track"></div>
+            <div class="toggle-thumb"></div>
+          </label>
+          <span class="fx-label">Grain</span>
+        </div>
+        <div class="fx-sub">
+          <div class="ctrl-row">
+            <span class="ctrl-label">Amount</span>
+            <input type="range" class="ctrl-slider" id="s-gr-amount" min="1" max="100" step="1" value="2">
+            <span class="ctrl-val" id="v-gr-amount">2</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="fx-row">
+        <div class="fx-header">
+          <label class="toggle" aria-label="Toggle bloom">
+            <input type="checkbox" id="fx-bloom">
+            <div class="toggle-track"></div>
+            <div class="toggle-thumb"></div>
+          </label>
+          <span class="fx-label">Bloom</span>
+        </div>
+        <div class="fx-sub">
+          <div class="ctrl-row">
+            <span class="ctrl-label">Strength</span>
+            <input type="range" class="ctrl-slider" id="s-bl-strength" min="0.05" max="1" step="0.05" value="0.5">
+            <span class="ctrl-val" id="v-bl-strength">0.50</span>
+          </div>
+          <div class="ctrl-row">
+            <span class="ctrl-label">Radius</span>
+            <input type="range" class="ctrl-slider" id="s-bl-radius" min="2" max="20" step="1" value="8">
+            <span class="ctrl-val" id="v-bl-radius">8</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-content" data-tab-content="code" role="tabpanel">
+
+      <div class="ctrl-section">Custom Petal Shape</div>
+
+      <p class="code-note">
+        Write a function that returns the petal width at each point.<br>
+        <code>tt</code> goes 0 (base) -> 1 (tip). Return a <code>y</code> offset.
+      </p>
+
+      <div class="code-presets">
+        <button class="code-preset-btn" data-code-preset="sine">Default</button>
+        <button class="code-preset-btn" data-code-preset="pointed">Pointed</button>
+        <button class="code-preset-btn" data-code-preset="rose">Rose</button>
+        <button class="code-preset-btn" data-code-preset="fan">Fan</button>
+        <button class="code-preset-btn" data-code-preset="spiky">Spiky</button>
+      </div>
+
+      <div class="code-sig">function petal_shape(tt, length, width) {</div>
+      <textarea id="code-editor" spellcheck="false" aria-label="Custom petal shape function body">  return sin(tt * PI) * width;</textarea>
+      <div class="code-sig">}</div>
+
+      <div class="code-bottom">
+        <div id="code-error"></div>
+        <div id="code-ok"></div>
+        <button class="btn" id="code-apply">Apply</button>
+        <button class="btn secondary" id="code-reset">Reset</button>
+      </div>
+    </div>
+
+    <!-- ── Share tab ── -->
+    <div class="tab-content" data-tab-content="share" role="tabpanel">
+      <div class="ctrl-section">Share your flower</div>
+      <p style="font-size:11px;color:var(--muted);line-height:1.65;margin-bottom:14px;">
+        This link captures your exact flower colors, shape, render mode, and any custom code. Anyone who opens it sees what you made.
+      </p>
+      <div class="share-url-box" id="share-url-display">Generating...</div>
+      <button class="btn" id="share-copy">Copy link</button>
+      <p class="share-tip">The link updates automatically as you make changes.</p>
+    </div>
+
+  </aside><!-- end panel -->
+
+  <!-- Scripts -->
+  <script src="assets/js/p5.min.js"></script>
+  <script src="assets/js/constants.js"></script>
+  <script src="assets/js/globals.js"></script>
+  <script src="assets/js/lighting.js"></script>
+  <script src="assets/js/flower_config.js"></script>
+  <script src="assets/js/flower.js"></script>
+  <script src="assets/js/rendering.js"></script>
+  <script src="assets/js/post_process.js"></script>
+  <script src="peonia_sketch.js"></script>
+  <script src="peonia.js"></script>
+
+</body>
+</html>
